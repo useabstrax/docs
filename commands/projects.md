@@ -243,8 +243,6 @@ location ~ /\.(?!well-known) {
 
 Node and Ruby projects don't get these lines. nginx passes their requests to the application, which sets its own headers.
 
-Existing virtual hosts gain these lines the next time Abstrax rewrites them (for example `project modify`, `project runtime set`, a redirect change or `ssl add`). Upgrading Abstrax does not rewrite them.
-
 ### Runtime installation
 
 When you choose a PHP, Node.js, or Ruby runtime, Abstrax checks that the requested version is installed on the server before creating the project. Static projects skip this check.
