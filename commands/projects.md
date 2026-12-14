@@ -220,6 +220,29 @@ Projects created before this behaviour keep their current virtual host until the
 
 `project remove` leaves the log files in place. `project remove --delete-files` also deletes the two per-project log files.
 
+### Nginx security defaults
+
+For PHP and static projects, where nginx serves files from the project itself, the virtual host includes:
+
+```nginx
+charset utf-8;
+server_tokens off;
+
+add_header X-Frame-Options "SAMEORIGIN" always;
+add_header X-Content-Type-Options "nosniff" always;
+
+location ~ /\.(?!well-known) {
+    deny all;
+}
+```
+
+- **Hidden files are refused.** Requests for paths that start with a dot, such as `.env`, `.git/` and `.htaccess`, return 403. `/.well-known/` is still served, so certificate challenges and files like `security.txt` keep working. The rule comes before the PHP location, so `/.env.php` is refused rather than run.
+- **`X-Frame-Options: SAMEORIGIN`** stops other sites showing yours in a frame. A site that needs to be embedded elsewhere must change this header in the application.
+- **`X-Content-Type-Options: nosniff`** stops browsers guessing a file's type from its contents.
+- **`server_tokens off`** hides the nginx version in responses and error pages.
+
+Node and Ruby projects don't get these lines. nginx passes their requests to the application, which sets its own headers.
+
 ### Runtime installation
 
 When you choose a PHP, Node.js, or Ruby runtime, Abstrax checks that the requested version is installed on the server before creating the project. Static projects skip this check.
