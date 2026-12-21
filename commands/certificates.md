@@ -8,7 +8,7 @@ abstrax ssl <action> [arguments] [flags]
 
 ## Permissions
 
-`install`, `add`, `remove`, and `renew` require root. The read-only command `status` does not require root.
+`install`, `add`, `adopt`, `remove`, and `renew` require root. The read-only command `status` does not require root.
 
 ## `ssl install`
 
@@ -55,6 +55,30 @@ Abstrax runs `certbot certonly --nginx --cert-name abstrax-<project>`, then upda
 The vhost renders an HTTPS server (`listen 443 ssl`) when SSL is enabled, with an HTTP server that redirects when `redirect_http` is true. Abstrax validates with `nginx -t` before reloading. If nginx rejects the HTTPS vhost, the previous file is restored, `ssl_enabled` stays off, and `ssl.last_error` records why.
 
 Use `--staging` when testing. The staging environment issues certificates that are not trusted by browsers but avoids the rate limits of the production environment.
+
+## `ssl adopt`
+
+Give a project a certificate that certbot already holds, without issuing a new one. Use it for a site whose certificate was issued before the server was managed by Abstrax.
+
+```bash
+sudo abstrax ssl adopt <project> --cert-name=<lineage> [flags]
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `--cert-name` | | Certbot certificate name: the folder under `/etc/letsencrypt/live`. Required |
+| `--domains` | the names on the certificate | Comma-separated domain names |
+| `--redirect-http` | `true` | Redirect HTTP to HTTPS |
+
+```bash
+sudo abstrax ssl adopt myapp --cert-name=example.com
+```
+
+The lineage must have `fullchain.pem` and `privkey.pem`. Abstrax stores the certificate name, domains, redirect setting, and the certificate's issue and expiry dates on the project, the same as `ssl add` does. Later `ssl renew`, `ssl status`, and `ssl remove` use that certificate name.
+
+If the project has an nginx vhost, HTTPS is written into it and checked with `nginx -t`. If nginx rejects it, the previous vhost is restored, `ssl_enabled` stays off, and `ssl.last_error` records why. A project without a vhost yet gets HTTPS when `project vhost add` writes one.
+
+The certificate's renewal settings in `/etc/letsencrypt/renewal/<lineage>.conf` are not changed. If it was issued with the webroot authenticator, make sure that webroot is still served, or switch the lineage to the nginx authenticator.
 
 ## `ssl remove`
 

@@ -216,6 +216,7 @@ See [Certificates](/docs/commands/certificates).
 |---|---|---|
 | `ssl install` | Yes | Install Certbot and the nginx plugin |
 | `ssl add <project>` | Yes | `--domains`, `--email`, `--staging`, `--redirect-http` |
+| `ssl adopt <project>` | Yes | `--cert-name`, `--domains`, `--redirect-http` |
 | `ssl remove <project>` | Yes | |
 | `ssl renew` | Yes | `--project` |
 | `ssl status [project]` | No | `project_name`, `certificate_name`, `expiry`, `days_remaining`, `status` (`valid` / `expiring` / `expired` / `missing`), `redirect_http`, `staging` |
